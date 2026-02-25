@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cartoon English - Daily 3 Words</title>
+  <style>
+    :root { --r: 18px; --pad: 16px; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background:#f6f7fb; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 16px; }
+    .card { background:#fff; border-radius: var(--r); box-shadow: 0 6px 18px rgba(0,0,0,.08); padding: 16px; }
+    .row { display:grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px){ .row { grid-template-columns: 1.2fr .8fr; } }
+    .hero { display:flex; align-items:center; gap: 14px; }
+    .avatar { width:72px; height:72px; border-radius: 24px; background:#ffe9c7; display:grid; place-items:center; font-size: 36px; }
+    .title { font-size: 22px; font-weight: 800; margin: 0; }
+    .sub { margin: 4px 0 0; color:#555; }
+    .stage { display:grid; gap: 12px; }
+    .imgbox { border-radius: var(--r); background:#eef2ff; display:grid; place-items:center; height: 240px; overflow:hidden; }
+    .imgbox img { max-height: 100%; max-width: 100%; object-fit: contain; }
+    .word { font-size: 40px; font-weight: 900; margin: 0; text-align:center; letter-spacing: .5px; }
+    .thai { margin: 0; text-align:center; color:#666; font-size: 18px; }
+    .sentence { margin: 6px 0 0; text-align:center; font-size: 18px; }
+    .btns { display:flex; gap: 10px; flex-wrap: wrap; justify-content:center; }
+    button {
+      border:0; border-radius: 999px; padding: 12px 18px; font-size: 18px; font-weight: 700;
+      box-shadow: 0 6px 14px rgba(0,0,0,.10); background:#111; color:#fff; cursor:pointer;
+    }
+    button.secondary { background:#fff; color:#111; border: 2px solid #111; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .pill { display:inline-flex; align-items:center; gap: 8px; padding: 10px 14px; border-radius: 999px; background:#f1f5f9; }
+    .stars { font-size: 18px; }
+    .small { font-size: 14px; color:#555; }
+    .panel { display:grid; gap: 10px; }
+    .select, input[type="checkbox"] { transform: scale(1.1); }
+    .box { border-radius: var(--r); background:#f8fafc; padding: 12px; }
+    .ok { color: #0a7a2f; font-weight: 800; }
+    .warn { color: #a04a00; font-weight: 800; }
+    .footer { text-align:center; color:#666; font-size: 13px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="hero">
+        <div class="avatar" aria-hidden="true">🐻</div>
+        <div>
+          <p class="title">Cartoon English (3 นาที/วัน)</p>
+          <p class="sub">ฟัง 🔊 → พูด 🎤 → ได้ดาว ⭐ (ใช้ได้บน iPad/Tablet/Notebook)</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="row">
+      <div class="card stage">
+        <div class="imgbox">
+          <img id="img" alt="word image" />
+        </div>
+
+        <div>
+          <p class="word" id="word">apple</p>
+          <p class="thai" id="thai">แอปเปิล</p>
+          <p class="sentence" id="sentence">This is an apple.</p>
+        </div>
+
+        <div class="btns">
+          <button id="btnSpeak">🔊 ฟัง</button>
+          <button class="secondary" id="btnMic">🎤 พูด</button>
+          <button id="btnNext">➡️ ต่อไป</button>
+        </div>
+
+        <div class="box" id="resultBox" style="display:none">
+          <div id="resultText"></div>
+          <div class="small" id="hint"></div>
+        </div>
+
+        <div class="footer">
+          Tip: บน iPad ให้กด “Share” → “Add to Home Screen” จะเหมือนแอปครับ
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="pill">
+          <div class="stars">⭐</div>
+          <div>
+            <div><b>ดาวสะสม:</b> <span id="stars">0</span></div>
+            <div class="small">เก็บในเครื่อง (ไม่ต้องล็อกอิน)</div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <b>ระดับความยาก</b>
+            <select id="level" class="select">
+              <option value="0">ง่าย (ฟัง+พูดตาม)</option>
+              <option value="1">กลาง (มีคำถามเลือกตอบ)</option>
+              <option value="2">ยาก (พยายามเช็กเสียง)</option>
+            </select>
+          </div>
+          <div class="small" style="margin-top:8px;">
+            * ระดับ 2 ใช้ Speech Recognition ซึ่งบางเบราว์เซอร์บน iPad อาจไม่รองรับ<br/>
+            ถ้าไม่รองรับ ระบบจะสลับเป็นระดับ 1 อัตโนมัติ
+          </div>
+        </div>
+
+        <div class="box">
+          <b>วันนี้เรียน</b>
+          <div class="small" id="todayList" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="box">
+          <label style="display:flex;gap:10px;align-items:center;">
+            <input id="showThai" type="checkbox" checked />
+            <span>แสดงคำแปลไทย</span>
+          </label>
+          <label style="display:flex;gap:10px;align-items:center;margin-top:10px;">
+            <input id="showSentence" type="checkbox" checked />
+            <span>แสดงประโยคตัวอย่าง</span>
+          </label>
+          <button class="secondary" id="btnReset" style="width:100%;margin-top:12px;">รีเซ็ตดาว</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/** ===============================
+ *  Starter Vocabulary (แก้/เพิ่มได้)
+ *  - images ใช้ลิงก์แบบง่าย (picsum placeholder) คุณนพพรค่อยเปลี่ยนเป็นรูปจริงได้
+ * =============================== */
+const VOCAB = [
+  { word:"apple", thai:"แอปเปิล", sentence:"This is an apple.", img:"https://picsum.photos/seed/apple/800/500", choices:["apple","orange"], answer:"apple" },
+  { word:"cat", thai:"แมว", sentence:"This is a cat.", img:"https://picsum.photos/seed/cat/800/500", choices:["dog","cat"], answer:"cat" },
+  { word:"blue", thai:"สีน้ำเงิน", sentence:"It is blue.", img:"https://picsum.photos/seed/blue/800/500", choices:["blue","red"], answer:"blue" },
+  { word:"jump", thai:"กระโดด", sentence:"I can jump.", img:"https://picsum.photos/seed/jump/800/500", choices:["jump","sleep"], answer:"jump" },
+  { word:"ball", thai:"ลูกบอล", sentence:"This is a ball.", img:"https://picsum.photos/seed/ball/800/500", choices:["ball","book"], answer:"ball" },
+  { word:"milk", thai:"นม", sentence:"I like milk.", img:"https://picsum.photos/seed/milk/800/500", choices:["water","milk"], answer:"milk" },
+];
+
+// สุ่ม 3 คำ/วันแบบคงที่ต่อวัน (seed ด้วยวันที่)
+function seededShuffle(arr, seedStr){
+  let seed = 0;
+  for (let i=0;i<seedStr.length;i++) seed = (seed*31 + seedStr.charCodeAt(i)) >>> 0;
+  const a = arr.slice();
+  for (let i=a.length-1;i>0;i--){
+    seed = (seed*1664525 + 1013904223) >>> 0;
+    const j = seed % (i+1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const todayKey = new Date().toISOString().slice(0,10); // YYYY-MM-DD
+const DAILY = seededShuffle(VOCAB, todayKey).slice(0,3);
+
+let idx = 0;
+
+// ดาวสะสมในเครื่อง
+const STAR_KEY = "cartoon_english_stars";
+let stars = Number(localStorage.getItem(STAR_KEY) || 0);
+
+const el = (id)=>document.getElementById(id);
+const img = el("img"), word = el("word"), thai = el("thai"), sentence = el("sentence");
+const starsEl = el("stars"), todayList = el("todayList");
+const resultBox = el("resultBox"), resultText = el("resultText"), hint = el("hint");
+const levelSel = el("level");
+const showThai = el("showThai"), showSentence = el("showSentence");
+
+function renderTodayList(){
+  todayList.innerHTML = DAILY.map((x,i)=>`<div>${i+1}) <b>${x.word}</b> <span class="small">(${x.thai})</span></div>`).join("");
+}
+renderTodayList();
+
+function setStars(n){
+  stars = n;
+  localStorage.setItem(STAR_KEY, String(stars));
+  starsEl.textContent = String(stars);
+}
+setStars(stars);
+
+function showCard(){
+  const c = DAILY[idx];
+  img.src = c.img;
+  word.textContent = c.word;
+  thai.textContent = c.thai;
+  sentence.textContent = c.sentence;
+
+  thai.style.display = showThai.checked ? "block" : "none";
+  sentence.style.display = showSentence.checked ? "block" : "none";
+
+  resultBox.style.display = "none";
+  resultText.textContent = "";
+  hint.textContent = "";
+}
+showCard();
+
+showThai.addEventListener("change", showCard);
+showSentence.addEventListener("change", showCard);
+
+// ---------- TTS (ฟัง) ----------
+function speakText(text){
+  if (!("speechSynthesis" in window)) return false;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.95; // ช้าเล็กน้อยให้เด็กตามทัน
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+  return true;
+}
+el("btnSpeak").addEventListener("click", ()=>{
+  const c = DAILY[idx];
+  const ok = speakText(`${c.word}. ${c.sentence}`);
+  if (!ok) alert("อุปกรณ์นี้ไม่รองรับเสียงพูดอัตโนมัติ");
+});
+
+// ---------- Level 1: คำถามเลือกตอบ ----------
+function showChoiceQuestion(){
+  const c = DAILY[idx];
+  resultBox.style.display = "block";
+  resultText.innerHTML = `<b>Which word?</b><div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+    ${c.choices.map(ch=>`<button class="secondary" data-choice="${ch}">${ch}</button>`).join("")}
+  </div>`;
+  hint.textContent = "แตะเลือกคำที่ถูก แล้วได้ดาว ⭐";
+  // bind
+  resultText.querySelectorAll("button[data-choice]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const pick = btn.getAttribute("data-choice");
+      if (pick === c.answer){
+        setStars(stars + 1);
+        hint.innerHTML = `<span class="ok">ถูกต้อง! +1 ดาว ⭐</span>`;
+        speakText("Great job!");
+      } else {
+        hint.innerHTML = `<span class="warn">ยังไม่ใช่ ลองใหม่อีกครั้งนะ 😊</span>`;
+        speakText("Try again!");
+      }
+    });
+  });
+}
+
+// ---------- Level 2: Speech Recognition (ถ้ามี) ----------
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+if (SpeechRecognition){
+  rec = new SpeechRecognition();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+}
+
+function normalize(s){
+  return (s||"").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," ").trim();
+}
+
+function startRecognize(){
+  const c = DAILY[idx];
+  if (!rec){
+    // ถ้าไม่มี ให้ fallback เป็น Level 1
+    levelSel.value = "1";
+    showChoiceQuestion();
+    return;
+  }
+  resultBox.style.display = "block";
+  resultText.innerHTML = `<b>พูดคำนี้:</b> <span style="font-size:20px;font-weight:900;">${c.word}</span>`;
+  hint.textContent = "กดพูด แล้วพูดคำศัพท์/ประโยคสั้นๆ";
+  try{
+    rec.start();
+  } catch(e){
+    // บางเบราว์เซอร์ start ซ้ำจะ error
+  }
+  rec.onresult = (ev)=>{
+    const said = ev.results[0][0].transcript;
+    const saidN = normalize(said);
+    const target = normalize(c.word);
+    const ok = saidN.includes(target);
+    if (ok){
+      setStars(stars + 2); // ให้เยอะหน่อยเพราะยาก
+      hint.innerHTML = `<span class="ok">เก่งมาก! ได้ยินว่า: "${said}" +2 ดาว ⭐⭐</span>`;
+      speakText("Awesome!");
+    } else {
+      hint.innerHTML = `<span class="warn">ได้ยินว่า: "${said}" ลองอีกครั้งนะ 😊</span>`;
+      speakText("Try again!");
+    }
+  };
+  rec.onerror = ()=>{
+    hint.innerHTML = `<span class="warn">ไมค์/เบราว์เซอร์ไม่พร้อม ลองใช้โหมด “กลาง” แทนนะครับ</span>`;
+  };
+}
+
+el("btnMic").addEventListener("click", ()=>{
+  const lv = Number(levelSel.value);
+  if (lv === 0){
+    // ง่าย: แค่ให้รางวัลเมื่อกด (สมมติว่าพูดตามแล้ว)
+    resultBox.style.display = "block";
+    resultText.innerHTML = `<b>พูดตามการ์ตูนแล้วใช่ไหม?</b>`;
+    hint.innerHTML = `ถ้าพูดแล้ว กดอีกครั้งเพื่อรับดาว ⭐`;
+    // toggle behavior
+    el("btnMic").textContent = "✅ รับดาว";
+    el("btnMic").onclick = ()=>{
+      setStars(stars + 1);
+      hint.innerHTML = `<span class="ok">เยี่ยม! +1 ดาว ⭐</span>`;
+      speakText("Great!");
+      // restore
+      el("btnMic").textContent = "🎤 พูด";
+      el("btnMic").onclick = null;
+    };
+  }
+  if (lv === 1) showChoiceQuestion();
+  if (lv === 2) startRecognize();
+});
+
+el("btnNext").addEventListener("click", ()=>{
+  idx = (idx + 1) % DAILY.length;
+  // รีเซ็ตปุ่มไมค์กรณี Level 0 เปลี่ยน text
+  el("btnMic").textContent = "🎤 พูด";
+  el("btnMic").onclick = null;
+  showCard();
+});
+
+el("btnReset").addEventListener("click", ()=>{
+  if (confirm("รีเซ็ตดาวเป็น 0 ใช่ไหม?")){
+    setStars(0);
+  }
+});
+
+// ถ้าเลือก Level 2 แต่ไม่รองรับ ให้ปรับเป็น Level 1
+levelSel.addEventListener("change", ()=>{
+  if (levelSel.value === "2" && !rec){
+    alert("อุปกรณ์/เบราว์เซอร์นี้ไม่รองรับการฟังเสียงอัตโนมัติ จะสลับเป็นโหมดกลางแทนครับ");
+    levelSel.value = "1";
+  }
+});
+</script>
+</body>
+</html>
